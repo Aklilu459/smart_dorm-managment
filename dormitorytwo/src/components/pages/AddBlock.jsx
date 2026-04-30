@@ -19,7 +19,7 @@ const AddBlock = () => {
 
   const fetchBlocks = async () => {
     try {
-      const response = await fetch('http://localhost/backend/list_blocks.php');
+      const response = await fetch('/backend/list_blocks.php');
       const data = await response.json();
       if (data.success) {
         setBlocks(data.blocks);
@@ -54,7 +54,7 @@ const AddBlock = () => {
 
     setBlockFormLoading(true);
     try {
-      const response = await fetch('http://localhost/backend/add_block.php', {
+      const response = await fetch('/backend/add_block.php', {
         method: 'POST',
         headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
         body: new URLSearchParams(blockForm),

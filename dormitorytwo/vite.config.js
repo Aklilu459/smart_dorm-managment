@@ -9,12 +9,10 @@ export default defineConfig(({ mode }) => {
     server: {
       proxy: {
         '/backend': {
-          // እዚህ ጋር /backend የሚለውን አጥፋው፣ target ዋናው አድራሻ ብቻ ይሁን
-          target: 'http://localhost', 
+          target: 'http://localhost',
           changeOrigin: true,
           secure: false,
-          // ይህ መስመር /backend/login.php የሚለውን በትክክል htdocs/backend ውስጥ እንዲፈልግ ያደርጋል
-          rewrite: (path) => path.replace(/^\/backend/, '/backend'),
+          // Remove rewrite entirely so /backend stays in the URL
         },
       },
     },

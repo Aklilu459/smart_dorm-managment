@@ -109,7 +109,7 @@ const ProctorDashboard = ({ proctor }) => {
   const approveStudent = async (studentId) => {
     if (!window.confirm("እርግጠኛ ነዎት ይህንን ተማሪ ማጽደቅ ይፈልጋሉ?")) return;
     try {
-      const response = await fetch('http://localhost/backend/approve_student.php', {
+      const response = await fetch('/backend/approve_student.php', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ id: studentId })
@@ -128,7 +128,7 @@ const ProctorDashboard = ({ proctor }) => {
 
   const loadStudents = () => {
     setStudentsError(null);
-    fetch('http://localhost/backend/list_students.php')
+    fetch('/backend/list_students.php')
       .then(res => res.json())
       .then(data => {
         if (data.success) setStudentsList(data.students);
@@ -147,7 +147,7 @@ const ProctorDashboard = ({ proctor }) => {
 
   const submitReport = () => {
     if (!reportText) { setReportError('Description is required'); return; }
-    fetch('http://localhost/backend/add_proctor_report.php', {
+    fetch('/backend/add_proctor_report.php', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ proctor_id: proctor.id, student_id: reportTarget, description: reportText })
@@ -161,7 +161,7 @@ const ProctorDashboard = ({ proctor }) => {
 
   const loadFeedback = () => {
     if (!proctor?.id) return;
-    fetch(`http://localhost/backend/list_feedback.php?user_type=proctor&user_id=${encodeURIComponent(proctor.id)}`)
+    fetch(`/backend/list_feedback.php?user_type=proctor&user_id=${encodeURIComponent(proctor.id)}`)
       .then(res => res.json())
       .then(data => { if (data.success) setFeedbackList(data.feedback); });
   };

@@ -110,7 +110,7 @@ dotenv.config(); // Load environment variables
 // Fetch students from the database
 async function fetchStudentsFromDatabase() {
   try {
-    const databaseUrl = process.env.DATABASE_URL || 'http://localhost/backend/list_students.php';
+    const databaseUrl = process.env.DATABASE_URL || 'http://127.0.0.1/backend/list_students.php';
     const response = await fetch(databaseUrl);
 
     if (!response.ok) {

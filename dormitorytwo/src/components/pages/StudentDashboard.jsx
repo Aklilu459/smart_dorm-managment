@@ -170,7 +170,7 @@ const Feedback = ({ user }) => {
     setLoading(true);
 
     // Load all notifications for the student and split original requests from replies.
-    fetch(`http://localhost/backend/notifications.php?user_id=${user.id}&role=student`)
+    fetch(`/backend/notifications.php?user_id=${user.id}&role=student`)
       .then(res => {
         if (!res.ok) throw new Error('HTTP error ' + res.status);
         return res.json();
@@ -200,7 +200,7 @@ const Feedback = ({ user }) => {
     if (!message.trim()) return;
     setStatus('Sending feedback...');
 
-    fetch('http://localhost/backend/notifications.php', {
+    fetch('/backend/notifications.php', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
@@ -242,7 +242,7 @@ const Feedback = ({ user }) => {
     if (!confirm('Are you sure you want to delete this feedback request?')) return;
 
     try {
-      const response = await fetch(`http://localhost/backend/notifications.php?id=${id}`, {
+      const response = await fetch(`/backend/notifications.php?id=${id}`, {
         method: 'DELETE'
       });
       if (response.ok) {
@@ -266,7 +266,7 @@ const Feedback = ({ user }) => {
     if (!receiverId) return;
 
     try {
-      const response = await fetch('http://localhost/backend/notifications.php', {
+      const response = await fetch('/backend/notifications.php', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -299,7 +299,7 @@ const Feedback = ({ user }) => {
     if (!replyTarget || !replyMessage.trim()) return;
     setReplyStatus('Sending reply...');
 
-    fetch('http://localhost/backend/notifications.php', {
+    fetch('/backend/notifications.php', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({

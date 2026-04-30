@@ -13,7 +13,7 @@ const AdminDashboard = ({ admin, onNavigate }) => {
   const [unreadNotifications, setUnreadNotifications] = useState(0);
 
   // Mock data for demonstration
-const API_BASE = 'http://localhost/backend';
+  const API_BASE = '/backend';
 
   const [stats, setStats] = useState({
     totalStudents: 0,
@@ -23,11 +23,13 @@ const API_BASE = 'http://localhost/backend';
     occupiedRooms: 0,
     availableRooms: 0,
     pendingRequests: 0,
-    unassignedStudents: 0
+    unassignedStudents: 0,
+    complaints: 0
   });
 
   const [students, setStudents] = useState([]);
-  const [searchTerm, setSearchTerm] = useState('');
+  const [recentSearchTerm, setRecentSearchTerm] = useState('');
+  const [debouncedRecentSearchTerm, setDebouncedRecentSearchTerm] = useState('');
   const [studentSearch, setStudentSearch] = useState('');
   const [studentForm, setStudentForm] = useState({
     id: '',
@@ -73,22 +75,49 @@ const API_BASE = 'http://localhost/backend';
 
   const fetchStats = async () => {
     try {
-      const res = await fetch(`${API_BASE}/admin_stats.php`);
+      const res = await fetch(`${API_BASE}/api/get_dashboard_stats.php`);
       const data = await res.json();
-      if (data.success) {
-        setStats(prev => ({ ...prev, ...data.stats }));
+      if (!res.ok) {
+        console.error('Failed to load stats:', res.status, data);
+        return;
+      }
+      if (data.success && data.stats) {
+        setStats(prev => ({
+          ...prev,
+          totalStudents: data.stats.total_students ?? prev.totalStudents,
+          availableRooms: data.stats.available_rooms ?? prev.availableRooms,
+          occupiedRooms: data.stats.occupied_rooms ?? prev.occupiedRooms,
+          totalProctors: data.stats.total_proctors ?? prev.totalProctors,
+          complaints: data.stats.complaints ?? prev.complaints,
+          pendingRequests: data.stats.pending_requests ?? prev.pendingRequests,
+          unassignedStudents: data.stats.unassigned_students ?? prev.unassignedStudents,
+          totalRooms: data.stats.total_rooms ?? prev.totalRooms,
+        }));
+      } else {
+        console.error('get_dashboard_stats API returned unexpected payload:', data);
       }
     } catch (err) {
       console.error('Failed to load stats', err);
     }
   };
 
-  const fetchStudents = async () => {
+  const fetchStudents = async (search = '') => {
     try {
-      const res = await fetch(`${API_BASE}/list_students.php`);
+      const params = new URLSearchParams();
+      if (search.trim()) {
+        params.set('search', search.trim());
+      }
+      const url = `${API_BASE}/api/get_recent_students.php${params.toString() ? `?${params.toString()}` : ''}`;
+      const res = await fetch(url);
       const data = await res.json();
+      if (!res.ok) {
+        console.error('Failed to load students:', res.status, data);
+        return;
+      }
       if (data.success) {
         setStudents(data.students || []);
+      } else {
+        console.error('get_recent_students API returned unexpected payload:', data);
       }
     } catch (err) {
       console.error('Failed to load students', err);
@@ -170,7 +199,7 @@ const API_BASE = 'http://localhost/backend';
     setPendingStudentsError(null);
 
     try {
-      const res = await fetch('http://localhost/backend/list_pending_students.php');
+      const res = await fetch(`${API_BASE}/list_pending_students.php`);
       const data = await res.json();
 
       if (res.ok && data.success) {
@@ -213,6 +242,39 @@ const API_BASE = 'http://localhost/backend';
     }
   };
 
+  const handleDeleteStudent = async (studentId) => {
+    console.log('handleDeleteStudent called with studentId:', studentId);
+    if (!confirm('Are you sure you want to delete this student? This action cannot be undone.')) {
+      return;
+    }
+    try {
+      const body = { id: studentId };
+      console.log('Sending delete request body:', body);
+
+      const response = await fetch(`${API_BASE}/delete_student.php`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(body),
+      });
+
+      const data = await response.json();
+      console.log('Delete response data:', data);
+      if (!data.success) {
+        throw new Error(data.message || 'Failed to delete student');
+      }
+
+      // Refresh the students list and related dashboard state
+      await loadAllData();
+      closeModal();
+      alert('Student deleted successfully!');
+    } catch (err) {
+      console.error('Failed to delete student:', err);
+      alert('Failed to delete student: ' + err.message);
+    }
+  };
+
   const fetchMaleAndFemaleBlocks = async () => {
     try {
       const res = await fetch(`${API_BASE}/list_dorms.php`);
@@ -248,6 +310,19 @@ const API_BASE = 'http://localhost/backend';
     loadAllData();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setDebouncedRecentSearchTerm(recentSearchTerm);
+    }, 300);
+    return () => clearTimeout(timer);
+  }, [recentSearchTerm]);
+
+  useEffect(() => {
+    if (activeSection === 'students') {
+      fetchStudents(debouncedRecentSearchTerm);
+    }
+  }, [debouncedRecentSearchTerm, activeSection]);
 
   useEffect(() => {
     if (activeSection === 'feedback') {
@@ -328,6 +403,8 @@ const API_BASE = 'http://localhost/backend';
   });
   const [proctorFormErrors, setProctorFormErrors] = useState({});
   const [proctorFormLoading, setProctorFormLoading] = useState(false);
+
+//admin dashbored
 
   const menuItems = [
     { id: 'dashboard', label: 'Dashboard', icon: 'bi-house-door' },
@@ -491,7 +568,7 @@ const API_BASE = 'http://localhost/backend';
     setProctorFormErrors({});
 
     try {
-      const response = await fetch('http://localhost/backend/add_proctor.php', {
+      const response = await fetch('/backend/add_proctor.php', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -657,23 +734,6 @@ const API_BASE = 'http://localhost/backend';
     }
   };
 
-  const handleDeleteStudent = async () => {
-    if (!currentItem) return;
-    try {
-      const response = await fetch(`${API_BASE}/delete_student.php`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ id: currentItem.id }),
-      });
-      const data = await response.json();
-      if (!data.success) throw new Error(data.message || 'Failed to delete');
-      await loadAllData();
-      closeModal();
-    } catch (err) {
-      setError(err.message);
-    }
-  };
-
   const handleAssignStudent = async () => {
     if (!currentItem) return;
     if (!assignRoomId) {
@@ -720,6 +780,25 @@ const API_BASE = 'http://localhost/backend';
       setError(err.message);
     } finally {
       setLoading(false);
+    }
+  };
+
+  const handleModalConfirm = async () => {
+    if (modalType === 'deleteStudent') {
+      if (!currentItem) return;
+      await handleDeleteStudent(currentItem.id);
+      return;
+    }
+
+    if (modalType === 'addStudent' || modalType === 'editStudent') {
+      await handleStudentFormSubmit();
+      return;
+    }
+
+    // If delete modal types for other entities are opened, just close for now.
+    if (modalType.includes('delete')) {
+      closeModal();
+      return;
     }
   };
 
@@ -1011,7 +1090,7 @@ const API_BASE = 'http://localhost/backend';
         (s.phone || '').toLowerCase().includes(search) ||
         (s.department || '').toLowerCase().includes(search) ||
         (s.year || '').toString().toLowerCase().includes(search) ||
-        (s.dorm_name || '').toLowerCase().includes(search)
+        (s.room || '').toLowerCase().includes(search)
       );
     });
 
@@ -1090,7 +1169,7 @@ const API_BASE = 'http://localhost/backend';
                       <td>{student.department}</td>
                       <td>{student.year}</td>
                       <td>{student.email}</td>
-                      <td>{student.dorm_name || 'Unassigned'}</td>
+                      <td>{student.room || 'Not Assigned'}</td>
                       <td>
                         <span className={`badge ${student.status === 'approved' || student.status === 'Active' ? 'bg-success' : 'bg-secondary'}`}>
                           {student.status || 'Unknown'}
@@ -1101,12 +1180,12 @@ const API_BASE = 'http://localhost/backend';
                           <button
                             className="btn btn-sm btn-outline-success"
                             onClick={() => openModal('assignStudent', student)}
-                            disabled={!!student.dorm_id}
-                            title={student.dorm_name ? 'Already assigned' : 'Assign room'}
+                            disabled={Boolean(student.dorm_id || (student.room && student.room !== 'Not Assigned'))}
+                            title={student.room && student.room !== 'Not Assigned' ? 'Already assigned' : 'Assign room'}
                           >
                             <i className="bi bi-door-open"></i>
                           </button>
-                          {student.dorm_id && (
+                          {(student.dorm_id || (student.room && student.room !== 'Not Assigned')) && (
                             <button
                               className="btn btn-sm btn-outline-warning"
                               onClick={() => openModal('unassignStudent', student)}
@@ -1118,7 +1197,7 @@ const API_BASE = 'http://localhost/backend';
                           <button className="btn btn-sm btn-outline-primary" onClick={() => openModal('editStudent', student)}>
                             <i className="bi bi-pencil"></i>
                           </button>
-                          <button className="btn btn-sm btn-outline-danger" onClick={() => openModal('deleteStudent', student)}>
+                          <button className="btn btn-sm btn-outline-danger" onClick={() => handleDeleteStudent(student.id)}>
                             <i className="bi bi-trash"></i>
                           </button>
                         </div>
@@ -1571,7 +1650,7 @@ const API_BASE = 'http://localhost/backend';
       case 'student-approvals':
         return renderStudentApprovals();
       case 'students':
-        return renderStudentManagement();
+        return renderStudents();
       case 'rooms':
         return renderRoomAllocation();
       case 'proctors':
@@ -1595,7 +1674,7 @@ const API_BASE = 'http://localhost/backend';
             <i className="bi bi-people"></i>
           </div>
           <div className="stat-content">
-            <h3>{stats.totalStudents}</h3>
+            <h3>{stats.totalStudents ?? 0}</h3>
             <p>Total Students</p>
           </div>
         </div>
@@ -1605,7 +1684,7 @@ const API_BASE = 'http://localhost/backend';
             <i className="bi bi-house-door"></i>
           </div>
           <div className="stat-content">
-            <h3>{stats.availableRooms}</h3>
+            <h3>{stats.availableRooms ?? 0}</h3>
             <p>Available Rooms</p>
           </div>
         </div>
@@ -1615,7 +1694,7 @@ const API_BASE = 'http://localhost/backend';
             <i className="bi bi-clock"></i>
           </div>
           <div className="stat-content">
-            <h3>{stats.pendingRequests}</h3>
+            <h3>{stats.pendingRequests ?? 0}</h3>
             <p>Pending Requests</p>
           </div>
         </div>
@@ -1625,7 +1704,7 @@ const API_BASE = 'http://localhost/backend';
             <i className="bi bi-check-circle"></i>
           </div>
           <div className="stat-content">
-            <h3>{stats.occupiedRooms}</h3>
+            <h3>{stats.occupiedRooms ?? 0}</h3>
             <p>Occupied Rooms</p>
           </div>
         </div>
@@ -1635,7 +1714,7 @@ const API_BASE = 'http://localhost/backend';
             <i className="bi bi-person-badge"></i>
           </div>
           <div className="stat-content">
-            <h3>{stats.totalProctors}</h3>
+            <h3>{stats.totalProctors ?? 0}</h3>
             <p>Total Proctors</p>
           </div>
         </div>
@@ -1645,8 +1724,88 @@ const API_BASE = 'http://localhost/backend';
             <i className="bi bi-exclamation-triangle"></i>
           </div>
           <div className="stat-content">
-            <h3>{stats.complaints}</h3>
+            <h3>{stats.complaints ?? 0}</h3>
             <p>Active Complaints</p>
+          </div>
+        </div>
+      </div>
+
+      {/* Data Visualization Charts */}
+      <div className="charts-section">
+        <div className="chart-card">
+          <div className="chart-header">
+            <h3 className="chart-title">Room Occupancy Overview</h3>
+            <div className="chart-legend">
+              <div className="legend-item">
+                <div className="legend-color" style={{ background: 'var(--status-green)' }}></div>
+                <span>Occupied</span>
+              </div>
+              <div className="legend-item">
+                <div className="legend-color" style={{ background: 'var(--status-yellow)' }}></div>
+                <span>Available</span>
+              </div>
+            </div>
+          </div>
+          <div className="chart-container">
+            <div className="bar-chart">
+              {stats.totalRooms > 0 ? (
+                <>
+                  <div className="bar" style={{ height: `${(stats.occupiedRooms / stats.totalRooms) * 100}%` }}>
+                    <div className="bar-label">Occupied</div>
+                    <div className="bar-value">{stats.occupiedRooms}</div>
+                  </div>
+                  <div className="bar" style={{ height: `${(stats.availableRooms / stats.totalRooms) * 100}%` }}>
+                    <div className="bar-label">Available</div>
+                    <div className="bar-value">{stats.availableRooms}</div>
+                  </div>
+                </>
+              ) : (
+                <div className="no-data">No rooms data available</div>
+              )}
+            </div>
+          </div>
+        </div>
+
+        <div className="chart-card">
+          <div className="chart-header">
+            <h3 className="chart-title">Student Status Distribution</h3>
+          </div>
+          <div className="chart-container">
+            <div className="pie-chart">
+              {stats.totalStudents > 0 ? (
+                <>
+                  <div className="pie-container">
+                    <div className="pie-segment" style={{
+                      background: `conic-gradient(
+                        var(--status-green) 0% ${(stats.totalStudents - stats.pendingRequests - stats.unassignedStudents) / stats.totalStudents * 100}%,
+                        var(--status-yellow) ${(stats.totalStudents - stats.pendingRequests - stats.unassignedStudents) / stats.totalStudents * 100}% ${(stats.totalStudents - stats.pendingRequests - stats.unassignedStudents) / stats.totalStudents * 100 + stats.pendingRequests / stats.totalStudents * 100}%,
+                        var(--status-red) ${(stats.totalStudents - stats.pendingRequests - stats.unassignedStudents) / stats.totalStudents * 100 + stats.pendingRequests / stats.totalStudents * 100}% 100%)`,
+                      transform: 'rotate(0deg)'
+                    }}></div>
+                    <div className="pie-center">
+                      <div>{stats.totalStudents}</div>
+                      <div style={{ fontSize: '0.75rem', opacity: 0.8 }}>Total</div>
+                    </div>
+                  </div>
+                  <div className="legend">
+                    <div className="legend-item">
+                      <div className="legend-color" style={{ background: 'var(--status-green)' }}></div>
+                      <span>Active ({Math.round((stats.totalStudents - stats.pendingRequests - stats.unassignedStudents) / stats.totalStudents * 100)}%)</span>
+                    </div>
+                    <div className="legend-item">
+                      <div className="legend-color" style={{ background: 'var(--status-yellow)' }}></div>
+                      <span>Pending ({Math.round(stats.pendingRequests / stats.totalStudents * 100)}%)</span>
+                    </div>
+                    <div className="legend-item">
+                      <div className="legend-color" style={{ background: 'var(--status-red)' }}></div>
+                      <span>Unassigned ({Math.round(stats.unassignedStudents / stats.totalStudents * 100)}%)</span>
+                    </div>
+                  </div>
+                </>
+              ) : (
+                <div className="no-data">No student data available</div>
+              )}
+            </div>
           </div>
         </div>
       </div>
@@ -1658,15 +1817,15 @@ const API_BASE = 'http://localhost/backend';
             <input
               type="text"
               placeholder="Search students..."
-              value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
+              value={recentSearchTerm}
+              onChange={(e) => setRecentSearchTerm(e.target.value)}
               className="search-input"
             />
           </div>
         </div>
 
-        <div className="data-table">
-          <table>
+        <div className="table-responsive">
+          <table className="table">
             <thead>
               <tr>
                 <th>Name</th>
@@ -1678,18 +1837,18 @@ const API_BASE = 'http://localhost/backend';
               </tr>
             </thead>
             <tbody>
-              {students.slice(0, 10).map(student => (
+              {students.slice(0, 8).map(student => (
                 <tr key={student.id}>
                   <td>{student.fullname}</td>
-                  <td>{student.username}</td>
+                  <td>{student.id}</td>
                   <td>{student.email}</td>
-                  <td>{student.roomNumber ? `${student.block}-${student.roomNumber}` : 'Not Assigned'}</td>
+                  <td>{student.room ?? 'Not Assigned'}</td>
                   <td>
                     <span className={`status-badge ${student.status?.toLowerCase() || 'active'}`}>
                       {student.status || 'Active'}
                     </span>
                   </td>
-                  <td>{new Date(student.created_at).toLocaleDateString()}</td>
+                  <td>{student.registration_date ? new Date(student.registration_date).toLocaleDateString() : 'N/A'}</td>
                 </tr>
               ))}
             </tbody>
@@ -1714,8 +1873,8 @@ const API_BASE = 'http://localhost/backend';
             <input
               type="text"
               placeholder="Search students..."
-              value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
+              value={studentSearch}
+              onChange={(e) => setStudentSearch(e.target.value)}
               className="search-input"
             />
           </div>
@@ -1738,7 +1897,7 @@ const API_BASE = 'http://localhost/backend';
                   <td>{student.fullname}</td>
                   <td>{student.username}</td>
                   <td>{student.email}</td>
-                  <td>{student.roomNumber ? `${student.block}-${student.roomNumber}` : 'Not Assigned'}</td>
+                  <td>{student.room || 'Not Assigned'}</td>
                   <td>
                     <span className={`status-badge ${student.status?.toLowerCase() || 'active'}`}>
                       {student.status || 'Active'}
@@ -1861,23 +2020,23 @@ const API_BASE = 'http://localhost/backend';
   };
 
   return (
-    <div className="admin-dashboard">
+    <div className="admin-dashboard" style={{ display: 'flex', minHeight: '100vh' }}>
       {/* Sidebar */}
       <aside className={`sidebar ${sidebarCollapsed ? 'collapsed' : ''}`}>
-        <div className="sidebar-header">
-          <h4>MAU Dormitory</h4>
+        <div className="sidebar-header flex items-center justify-between border-b border-slate-800 px-4 py-4">
+          <h4 className="mb-0 text-lg font-semibold">MAU Dormitory</h4>
           <button
-            className="toggle-btn"
+            className="toggle-btn inline-flex items-center justify-center rounded-full border border-slate-700 p-2 text-slate-200 transition hover:bg-slate-800"
             onClick={() => setSidebarCollapsed(!sidebarCollapsed)}
             aria-label="Toggle sidebar"
           >
             <i className={`bi ${sidebarCollapsed ? 'bi-chevron-right' : 'bi-chevron-left'}`}></i>
           </button>
         </div>
-        <nav className="nav-menu">
+        <nav className="nav-menu mt-6 space-y-2 px-2">
           <div className="nav-item">
             <button
-              className={`nav-link ${activeSection === 'dashboard' ? 'active' : ''}`}
+              className={`nav-link flex w-full items-center gap-3 rounded-2xl px-4 py-3 text-left transition ${activeSection === 'dashboard' ? 'active' : ''}`}
               onClick={() => setActiveSection('dashboard')}
             >
               <i className="bi bi-house-door"></i>
@@ -1887,7 +2046,7 @@ const API_BASE = 'http://localhost/backend';
 
           <div className="nav-item">
             <button
-              className={`nav-link ${activeSection === 'student-approvals' ? 'active' : ''}`}
+              className={`nav-link flex w-full items-center gap-3 rounded-2xl px-4 py-3 text-left transition ${activeSection === 'student-approvals' ? 'active' : ''}`}
               onClick={() => setActiveSection('student-approvals')}
             >
               <i className="bi bi-check-circle"></i>
@@ -1897,7 +2056,7 @@ const API_BASE = 'http://localhost/backend';
 
           <div className="nav-item">
             <button
-              className={`nav-link ${activeSection === 'students' ? 'active' : ''}`}
+              className={`nav-link flex w-full items-center gap-3 rounded-2xl px-4 py-3 text-left transition ${activeSection === 'students' ? 'active' : ''}`}
               onClick={() => setActiveSection('students')}
             >
               <i className="bi bi-people"></i>
@@ -1907,7 +2066,7 @@ const API_BASE = 'http://localhost/backend';
 
           <div className="nav-item">
             <button
-              className={`nav-link ${activeSection === 'rooms' ? 'active' : ''}`}
+              className={`nav-link flex w-full items-center gap-3 rounded-2xl px-4 py-3 text-left transition ${activeSection === 'rooms' ? 'active' : ''}`}
               onClick={() => setActiveSection('rooms')}
             >
               <i className="bi bi-door-open"></i>
@@ -1917,7 +2076,7 @@ const API_BASE = 'http://localhost/backend';
 
           <div className="nav-item">
             <button
-              className={`nav-link ${activeSection === 'proctors' ? 'active' : ''}`}
+              className={`nav-link flex w-full items-center gap-3 rounded-2xl px-4 py-3 text-left transition ${activeSection === 'proctors' ? 'active' : ''}`}
               onClick={() => setActiveSection('proctors')}
             >
               <i className="bi bi-person-badge"></i>
@@ -1927,7 +2086,7 @@ const API_BASE = 'http://localhost/backend';
 
           <div className="nav-item">
             <button
-              className={`nav-link ${activeSection === 'complaints' ? 'active' : ''}`}
+              className={`nav-link flex w-full items-center gap-3 rounded-2xl px-4 py-3 text-left transition ${activeSection === 'complaints' ? 'active' : ''}`}
               onClick={() => setActiveSection('complaints')}
             >
               <i className="bi bi-chat-dots"></i>
@@ -1937,7 +2096,7 @@ const API_BASE = 'http://localhost/backend';
 
           <div className="nav-item">
             <button
-              className={`nav-link ${activeSection === 'announcements' ? 'active' : ''}`}
+              className={`nav-link flex w-full items-center gap-3 rounded-2xl px-4 py-3 text-left transition ${activeSection === 'announcements' ? 'active' : ''}`}
               onClick={() => setActiveSection('announcements')}
             >
               <i className="bi bi-megaphone"></i>
@@ -1947,7 +2106,7 @@ const API_BASE = 'http://localhost/backend';
 
           <div className="nav-item">
             <button
-              className={`nav-link ${activeSection === 'notifications' ? 'active' : ''}`}
+              className={`nav-link flex w-full items-center gap-3 rounded-2xl px-4 py-3 text-left transition ${activeSection === 'notifications' ? 'active' : ''}`}
               onClick={() => setActiveSection('notifications')}
             >
               <i className="bi bi-bell"></i>
@@ -1958,10 +2117,14 @@ const API_BASE = 'http://localhost/backend';
       </aside>
 
       {/* Main Content */}
-      <main className="main-content">
-        <div className="content-wrapper">
+      <main className="main-content" style={{ marginLeft: '280px', flex: '1', display: 'flex', flexDirection: 'column' }}>
+        <div className="content-wrapper" style={{ flex: '1', padding: '30px' }}>
           {renderContent()}
         </div>
+
+        <footer className="dashboard-footer" style={{ marginTop: 'auto', borderTop: '1px solid #374151', padding: '1rem 1.5rem', fontSize: '0.875rem', color: '#9ca3af' }}>
+          <div className="max-w-7xl mx-auto">MAU Dormitory Admin Panel</div>
+        </footer>
       </main>
 
       {/* Mobile Overlay */}

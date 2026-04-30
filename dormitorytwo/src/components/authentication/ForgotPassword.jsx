@@ -46,4 +46,4 @@ const ForgotPassword = ({ onNavigate }) => {
 
 export default ForgotPassword;
 
-const API_BASE = 'http://localhost/backend';
+const API_BASE = '/backend';

@@ -15,10 +15,10 @@ if ($_SERVER['REQUEST_METHOD'] !== 'GET') {
     exit;
 }
 
-require_once 'db.php';
+require_once 'config.php';
 
 try {
-    // Total students (approved or all)
+    // Total students
     $stmt = $pdo->query("SELECT COUNT(*) AS total_students FROM student_registration");
     $totalStudents = (int)$stmt->fetchColumn();
 
@@ -26,58 +26,41 @@ try {
     $stmt = $pdo->query("SELECT COUNT(*) AS total_proctors FROM proctors");
     $totalProctors = (int)$stmt->fetchColumn();
 
-    // Total rooms (dorms)
+    // Total rooms
     $stmt = $pdo->query("SELECT COUNT(*) AS total_rooms FROM dorms");
     $totalRooms = (int)$stmt->fetchColumn();
 
-    // Total blocks (derived from dorm name prefix)
-    $stmt = $pdo->query("SELECT COUNT(DISTINCT TRIM(SUBSTRING_INDEX(name, ' - ', 1))) AS total_blocks FROM dorms");
-    $totalBlocks = (int)$stmt->fetchColumn();
-
-    // Occupied / available rooms
-    $stmt = $pdo->query(
-        "SELECT d.id, d.capacity, COUNT(a.student_id) AS occupied " .
-        "FROM dorms d " .
-        "LEFT JOIN assignments a ON d.id = a.dorm_id " .
-        "GROUP BY d.id, d.capacity"
-    );
-
-    $occupiedRooms = 0;
-    $availableRooms = 0;
-    while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
-        $occupied  = (int)$row['occupied'];
-        $capacity  = (int)$row['capacity'];
-        if ($occupied > 0) {
-            $occupiedRooms += 1;
-        }
-        if ($occupied < $capacity) {
-            $availableRooms += 1;
-        }
+    // Occupied rooms if dorm status is tracked
+    $stmt = $pdo->query("SELECT COUNT(*) AS occupied_rooms FROM dorms WHERE status = 'occupied'");
+    $occupiedRooms = (int)$stmt->fetchColumn();
+    if ($occupiedRooms === 0) {
+        $stmt = $pdo->query("SELECT COUNT(DISTINCT dorm_id) AS occupied_rooms FROM assignments");
+        $occupiedRooms = (int)$stmt->fetchColumn();
     }
 
-    // Pending requests (feedback requests pending)
-    $stmt = $pdo->query("SELECT COUNT(*) FROM feedback_requests WHERE status = 'pending'");
+    // Available rooms in dorms
+    $stmt = $pdo->query("SELECT COUNT(*) AS available_rooms FROM dorms WHERE status = 'available'");
+    $availableRooms = (int)$stmt->fetchColumn();
+    if ($availableRooms === 0) {
+        $availableRooms = max(0, $totalRooms - $occupiedRooms);
+    }
+
+    // Pending requests
+    $stmt = $pdo->query("SELECT COUNT(*) AS pending_requests FROM feedback WHERE status = 'pending'");
     $pendingRequests = (int)$stmt->fetchColumn();
 
-    // Unassigned students count
-    $stmt = $pdo->query(
-        "SELECT COUNT(*) FROM student_registration sr " .
-        "LEFT JOIN assignments a ON sr.id = a.student_id " .
-        "WHERE a.student_id IS NULL"
-    );
-    $unassignedStudents = (int)$stmt->fetchColumn();
+    // Active complaints
+    $stmt = $pdo->query("SELECT COUNT(*) AS complaints FROM feedback");
+    $complaints = (int)$stmt->fetchColumn();
 
     echo json_encode([
         'success' => true,
         'stats' => [
-            'total_students' => $totalStudents,
-            'total_proctors' => $totalProctors,
-            'total_rooms' => $totalRooms,
-            'total_blocks' => $totalBlocks,
-            'occupied_rooms' => $occupiedRooms,
-            'available_rooms' => $availableRooms,
-            'pending_requests' => $pendingRequests,
-            'unassigned_students' => $unassignedStudents,
+            'totalStudents' => $totalStudents,
+            'availableRooms' => $availableRooms,
+            'totalProctors' => $totalProctors,
+            'complaints' => $complaints,
+            'pendingRequests' => $pendingRequests,
         ]
     ]);
 } catch (Exception $e) {

@@ -1,28 +1,29 @@
 ﻿import axios from 'axios';
 
 // API configuration and utilities
-export const API_BASE_URL = 'http://localhost';
+export const API_BASE_URL = '';
 export const API_ENDPOINTS = {
-  LOGIN: `${API_BASE_URL}/backend/login.php`,
-  REGISTER_STUDENT: `${API_BASE_URL}/backend/register_student.php`,
-  FORGOT_PASSWORD: `${API_BASE_URL}/backend/forgot_password.php`,
-  RESET_PASSWORD: `${API_BASE_URL}/backend/reset_password.php`,
-  VERIFY_RESET_TOKEN: `${API_BASE_URL}/backend/verify_reset_token.php`,
-  ADMIN_STATS: `${API_BASE_URL}/backend/admin_stats.php`,
-  LIST_STUDENTS: `${API_BASE_URL}/backend/list_students.php`,
-  LIST_PROCTORS: `${API_BASE_URL}/backend/list_proctors.php`,
-  LIST_BLOCKS: `${API_BASE_URL}/backend/list_blocks.php`,
-  ADD_BLOCK: `${API_BASE_URL}/backend/add_block.php`,
-  ADD_PROCTOR: `${API_BASE_URL}/backend/add_proctor.php`,
-  UPDATE_PROCTOR_PROFILE: `${API_BASE_URL}/backend/update_proctor_profile.php`,
-  ADD_PROCTOR_REPORT: `${API_BASE_URL}/backend/add_proctor_report.php`,
-  LIST_FEEDBACK: `${API_BASE_URL}/backend/list_feedback.php`,
-  RESPOND_FEEDBACK: `${API_BASE_URL}/backend/respond_feedback.php`,
-  SEND_FEEDBACK: `${API_BASE_URL}/backend/send_feedback.php`,
-  NOTIFICATIONS: `${API_BASE_URL}/backend/notifications.php`,
+  LOGIN: '/backend/login.php',
+  REGISTER_STUDENT: '/backend/register_student.php',
+  FORGOT_PASSWORD: '/backend/forgot_password.php',
+  RESET_PASSWORD: '/backend/reset_password.php',
+  VERIFY_RESET_TOKEN: '/backend/verify_reset_token.php',
+  ADMIN_STATS: '/backend/admin_stats.php',
+  LIST_STUDENTS: '/backend/list_students.php',
+  LIST_PROCTORS: '/backend/list_proctors.php',
+  LIST_BLOCKS: '/backend/list_blocks.php',
+  ADD_BLOCK: '/backend/add_block.php',
+  ADD_PROCTOR: '/backend/add_proctor.php',
+  UPDATE_PROCTOR_PROFILE: '/backend/update_proctor_profile.php',
+  ADD_PROCTOR_REPORT: '/backend/add_proctor_report.php',
+  LIST_FEEDBACK: '/backend/list_feedback.php',
+  RESPOND_FEEDBACK: '/backend/respond_feedback.php',
+  SEND_FEEDBACK: '/backend/send_feedback.php',
+  NOTIFICATIONS: '/backend/notifications.php',
 };
 
 export const axiosInstance = axios.create({
+  baseURL: API_BASE_URL,
   headers: {
     'Content-Type': 'application/json',
     Accept: 'application/json',
@@ -35,7 +36,14 @@ export const handleApiError = (error) => {
 
   if (axios.isAxiosError(error)) {
     if (error.response) {
-      return error.response.data?.error || `Server responded with status ${error.response.status}`;
+      const responseData = error.response.data;
+      const serverMessage = responseData?.error || responseData?.message;
+
+      if (error.response.status === 403) {
+        return serverMessage || 'Your account is pending admin approval. Please wait.';
+      }
+
+      return serverMessage || `Server responded with status ${error.response.status}`;
     }
     if (error.request) {
       return 'No response from server. Confirm that the backend is running.';
