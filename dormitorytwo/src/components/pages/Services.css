@@ -1,0 +1,223 @@
+/* --- Variables --- */
+:root {
+  --primary-indigo: #4f46e5;
+  --secondary-purple: #7c3aed;
+  --dark-slate: #1e293b;
+  --light-gray: #f8fafc;
+  --transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+  --shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.05);
+}
+
+.services-page {
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  color: var(--dark-slate);
+  background-color: #ffffff;
+}
+
+/* --- Hero Section --- */
+.services-hero {
+  background: linear-gradient(135deg, #1e1b4b 0%, #4338ca 100%);
+  padding: 120px 0 80px;
+  color: white;
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+}
+
+.services-hero::before {
+  content: "";
+  position: absolute;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background: url('https://www.transparenttextures.com/patterns/cubes.png');
+  opacity: 0.1;
+}
+
+.services-hero-title {
+  font-size: 3.5rem;
+  font-weight: 800;
+  margin-bottom: 20px;
+  letter-spacing: -1px;
+}
+
+.services-hero-subtitle {
+  font-size: 1.25rem;
+  max-width: 800px;
+  margin: 0 auto;
+  opacity: 0.9;
+  line-height: 1.6;
+}
+
+/* --- Intro Section --- */
+.services-intro {
+  padding: 80px 0 40px;
+  text-align: center;
+  max-width: 900px;
+  margin: 0 auto;
+}
+
+.services-intro h2 {
+  font-size: 2.5rem;
+  font-weight: 700;
+  color: var(--dark-slate);
+  margin-bottom: 20px;
+}
+
+.services-intro p {
+  font-size: 1.1rem;
+  color: #64748b;
+  line-height: 1.8;
+}
+
+/* --- Services Grid --- */
+.services-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: 30px;
+  padding: 40px 0;
+}
+
+.service-card {
+  background: white;
+  border-radius: 24px;
+  padding: 40px;
+  position: relative;
+  transition: var(--transition);
+  border: 1px solid #f1f5f9;
+  box-shadow: var(--shadow);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.service-card:hover {
+  transform: translateY(-12px);
+  box-shadow: 0 25px 50px -12px rgba(79, 70, 229, 0.15);
+  border-color: var(--primary-indigo);
+}
+
+.service-icon-wrapper {
+  width: 70px;
+  height: 70px;
+  background: rgba(79, 70, 229, 0.1);
+  border-radius: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 25px;
+  transition: var(--transition);
+}
+
+.service-icon {
+  font-size: 2.5rem;
+}
+
+.service-card:hover .service-icon-wrapper {
+  background: var(--primary-indigo);
+  transform: rotate(10deg);
+}
+
+.service-card:hover .service-icon {
+  filter: brightness(0) invert(1); /* ኢሞጂ ከሆነ ይህ ላይሰራ ይችላል */
+}
+
+.service-title-link {
+  font-size: 1.5rem;
+  font-weight: 700;
+  margin-bottom: 15px;
+  color: var(--dark-slate);
+  transition: color 0.3s ease;
+}
+
+.service-card:hover .service-title-link {
+  color: var(--primary-indigo);
+}
+
+.service-description {
+  font-size: 0.95rem;
+  color: #64748b;
+  line-height: 1.7;
+  margin-bottom: 25px;
+  flex-grow: 1;
+}
+
+.service-cta-btn {
+  background: var(--light-gray);
+  border: none;
+  color: var(--primary-indigo);
+  font-weight: 600;
+  padding: 12px 24px;
+  border-radius: 12px;
+  transition: var(--transition);
+  width: fit-content;
+}
+
+.service-card:hover .service-cta-btn {
+  background: var(--primary-indigo);
+  color: white;
+}
+
+/* የካርድ ቁጥሮች (Watermark effect) */
+.service-number {
+  position: absolute;
+  top: 20px;
+  right: 20px;
+  font-size: 4rem;
+  font-weight: 900;
+  color: rgba(0, 0, 0, 0.03);
+  z-index: 0;
+  transition: var(--transition);
+}
+
+.service-card:hover .service-number {
+  color: rgba(79, 70, 229, 0.08);
+  transform: scale(1.2);
+}
+
+/* --- Bottom CTA Section --- */
+.services-cta {
+  margin: 100px 0;
+  background: linear-gradient(135deg, var(--primary-indigo), var(--secondary-purple));
+  border-radius: 40px;
+  padding: 80px 40px;
+  text-align: center;
+  color: white;
+  box-shadow: 0 20px 40px rgba(124, 58, 237, 0.3);
+}
+
+.cta-content h3 {
+  font-size: 2.5rem;
+  font-weight: 800;
+  margin-bottom: 20px;
+}
+
+.cta-content p {
+  font-size: 1.2rem;
+  margin-bottom: 40px;
+  opacity: 0.9;
+}
+
+.cta-button {
+  background: white;
+  color: var(--primary-indigo);
+  border: none;
+  padding: 18px 45px;
+  font-size: 1.1rem;
+  font-weight: 700;
+  border-radius: 50px;
+  transition: var(--transition);
+  cursor: pointer;
+}
+
+.cta-button:hover {
+  transform: scale(1.05);
+  box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+  background: #f8fafc;
+}
+
+/* --- Responsive --- */
+@media (max-width: 768px) {
+  .services-hero-title { font-size: 2.5rem; }
+  .services-intro h2 { font-size: 2rem; }
+  .services-cta { border-radius: 0; margin: 60px -15px; }
+}

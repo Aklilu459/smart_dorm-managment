@@ -1,0 +1,228 @@
+/* --- Variables & Reset --- */
+:root {
+  --primary-indigo: #4f46e5;
+  --secondary-purple: #7c3aed;
+  --dark-slate: #1e293b;
+  --text-muted: #64748b;
+  --light-bg: #f8fafc;
+  --transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+  --shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+}
+
+.about {
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  color: var(--dark-slate);
+  background-color: #fff;
+  overflow-x: hidden;
+}
+
+/* --- Header Section --- */
+.about-header {
+  padding: 100px 20px;
+  background: linear-gradient(135deg, #1e1b4b 0%, #4338ca 100%);
+  color: white;
+  text-align: center;
+  clip-path: ellipse(150% 100% at 50% 0%); /* ዘመናዊ የከርቭ ዲዛይን */
+}
+
+.about-header h2 {
+  font-size: 3.5rem;
+  font-weight: 800;
+  margin-bottom: 15px;
+  letter-spacing: -1px;
+}
+
+.about-description {
+  font-size: 1.3rem;
+  opacity: 0.9;
+  max-width: 700px;
+  margin: 0 auto;
+}
+
+/* --- Content Sections --- */
+.about-content {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 80px 20px;
+}
+
+.mission-section, .vision-section {
+  margin-bottom: 100px;
+}
+
+.mission-flex, .vision-flex {
+  display: flex;
+  align-items: center;
+  gap: 60px;
+  animation: fadeInUp 0.8s ease-out;
+}
+
+/* ቪዥን ሴክሽን ምስሉ በቀኝ በኩል እንዲሆን (Alternating) */
+.vision-flex {
+  flex-direction: row-reverse;
+}
+
+.mission-flex img, .vision-flex img {
+  width: 100%;
+  max-width: 500px;
+  height: auto;
+  border-radius: 30px !important;
+  box-shadow: var(--shadow) !important;
+  transition: var(--transition);
+}
+
+.mission-flex img:hover, .vision-flex img:hover {
+  transform: scale(1.03) rotate(1deg);
+}
+
+.mission-text h3, .vision-text h3 {
+  font-size: 2.5rem;
+  font-weight: 700;
+  color: var(--primary-indigo);
+  margin-bottom: 20px;
+}
+
+.mission-text p, .vision-text p {
+  font-size: 1.1rem;
+  line-height: 1.8;
+  color: var(--text-muted);
+}
+
+/* --- Core Values Section --- */
+.values-section {
+  text-align: center;
+  padding: 80px 40px;
+  background: var(--light-bg);
+  border-radius: 50px;
+  margin-bottom: 100px;
+}
+
+.values-section h3 {
+  font-size: 2.5rem;
+  font-weight: 800;
+  margin-bottom: 50px;
+}
+
+.values-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 30px;
+}
+
+.value-item {
+  background: white;
+  padding: 40px 20px;
+  border-radius: 30px;
+  transition: var(--transition);
+  box-shadow: 0 4px 15px rgba(0,0,0,0.03);
+}
+
+.value-item:hover {
+  transform: translateY(-10px);
+  box-shadow: var(--shadow);
+  background: var(--primary-indigo);
+  color: white;
+}
+
+.value-icon {
+  font-size: 3rem;
+  margin-bottom: 15px;
+  display: block;
+}
+
+.value-item h4 {
+  font-weight: 700;
+  margin-bottom: 10px;
+}
+
+.value-item:hover p {
+  color: rgba(255, 255, 255, 0.8);
+}
+
+/* --- Team Section --- */
+.team-section {
+  text-align: center;
+}
+
+.team-section h3 {
+  font-size: 2.5rem;
+  font-weight: 800;
+  margin-bottom: 50px;
+}
+
+.team-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 40px;
+}
+
+.team-card {
+  padding: 40px;
+  background: white;
+  border-radius: 35px;
+  border: 1px solid #f1f5f9;
+  transition: var(--transition);
+}
+
+.team-card:hover {
+  transform: translateY(-15px);
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+  border-color: var(--secondary-purple);
+}
+
+.team-image {
+  font-size: 4rem;
+  width: 120px;
+  height: 120px;
+  background: #f1f5f9;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 20px;
+  transition: var(--transition);
+}
+
+.team-card:hover .team-image {
+  background: var(--secondary-purple);
+  transform: rotate(10deg) scale(1.1);
+}
+
+.team-role {
+  color: var(--primary-indigo);
+  font-weight: 700;
+  text-transform: uppercase;
+  font-size: 0.85rem;
+  letter-spacing: 1px;
+  margin-bottom: 15px;
+}
+
+.team-bio {
+  font-size: 0.95rem;
+  color: var(--text-muted);
+  line-height: 1.6;
+}
+
+/* --- Animations --- */
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(40px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* --- Responsive Design --- */
+@media (max-width: 768px) {
+  .about-header h2 { font-size: 2.5rem; }
+  .mission-flex, .vision-flex {
+    flex-direction: column;
+    text-align: center;
+  }
+  .values-grid, .team-grid {
+    grid-template-columns: 1fr;
+  }
+}

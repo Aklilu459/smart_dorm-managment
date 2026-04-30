@@ -1,0 +1,226 @@
+/* --- ዳሽቦርድ ዋና ተለዋዋጮች (Variables) --- */
+:root {
+  --sidebar-width: 260px;
+  --sidebar-collapsed-width: 80px;
+  --primary-purple: #6366f1;
+  --secondary-purple: #8b5cf6;
+  --dark-sidebar: #1e1b4b;
+  --light-bg: #f8fafc;
+  --card-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+  --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.admin-dashboard {
+  background-color: var(--light-bg);
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+}
+
+/* --- Sidebar (ጎንዮሽ ዝርዝር) --- */
+.sidebar {
+  width: var(--sidebar-width);
+  background-color: var(--dark-sidebar);
+  color: #fff;
+  height: 100vh;
+  position: sticky;
+  top: 0;
+  transition: var(--transition);
+  display: flex;
+  flex-direction: column;
+  z-index: 1000;
+  box-shadow: 4px 0 10px rgba(0,0,0,0.1);
+}
+
+.sidebar.collapsed {
+  width: var(--sidebar-collapsed-width);
+}
+
+.sidebar-header {
+  padding: 1.5rem;
+  display: flex;
+  align-items: center;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.sidebar-header h4 {
+  font-weight: 700;
+  font-size: 1.2rem;
+  letter-spacing: 1px;
+  margin: 0;
+  white-space: nowrap;
+}
+
+.sidebar .nav-item {
+  margin: 4px 12px;
+}
+
+.sidebar .nav-link {
+  color: rgba(255, 255, 255, 0.7);
+  padding: 12px 16px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  transition: var(--transition);
+  border: none;
+  background: transparent;
+  width: 100%;
+  text-align: left;
+}
+
+.sidebar .nav-link:hover {
+  color: #fff;
+  background-color: rgba(255, 255, 255, 0.1);
+  transform: translateX(5px);
+}
+
+.sidebar .nav-link.active {
+  background: linear-gradient(135deg, var(--primary-purple), var(--secondary-purple));
+  color: #fff;
+  box-shadow: 0 4px 12px rgba(99, 102, 241, 0.4);
+}
+
+.sidebar .nav-link i {
+  font-size: 1.4rem;
+  min-width: 32px;
+}
+
+/* --- Main Content (ዋናው ክፍል) --- */
+.main-content {
+  background-color: var(--light-bg);
+  transition: var(--transition);
+}
+
+.content-wrapper {
+  max-width: 1400px;
+  margin: 0 auto;
+}
+
+/* --- Stats Cards (የቁጥር ማሳያ ካርዶች) --- */
+.card {
+  border-radius: 16px;
+  border: none;
+  box-shadow: var(--card-shadow);
+  transition: var(--transition);
+}
+
+.card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 12px 24px rgba(0,0,0,0.1);
+}
+
+.display-4 {
+  font-size: 2.5rem;
+  opacity: 0.8;
+}
+
+/* --- Tables (ሰንጠረዦች) --- */
+.table-responsive {
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.table {
+  background: white;
+  margin-bottom: 0;
+}
+
+.table thead th {
+  background-color: #f1f5f9;
+  color: #475569;
+  font-weight: 600;
+  text-transform: uppercase;
+  font-size: 0.75rem;
+  letter-spacing: 1px;
+  padding: 16px;
+  border: none;
+}
+
+.table tbody td {
+  padding: 16px;
+  vertical-align: middle;
+  color: #1e293b;
+  border-color: #f1f5f9;
+}
+
+/* --- Badges (መለያዎች) --- */
+.badge {
+  padding: 6px 12px;
+  border-radius: 8px;
+  font-weight: 500;
+}
+
+/* --- Buttons (ቁልፎች) --- */
+.btn-primary {
+  background: linear-gradient(135deg, var(--primary-purple), var(--secondary-purple));
+  border: none;
+  padding: 10px 20px;
+  border-radius: 10px;
+  font-weight: 600;
+  box-shadow: 0 4px 10px rgba(99, 102, 241, 0.2);
+}
+
+.btn-primary:hover {
+  transform: scale(1.02);
+  box-shadow: 0 6px 15px rgba(99, 102, 241, 0.3);
+}
+
+/* --- Modals (ብቅ ባይ መስኮቶች) --- */
+.modal-content {
+  border-radius: 20px;
+  border: none;
+  box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+}
+
+.modal-header {
+  border-bottom: 1px solid #f1f5f9;
+  padding: 20px 24px;
+}
+
+.modal-title {
+  font-weight: 700;
+  color: var(--dark-sidebar);
+}
+
+.form-control, .form-select {
+  border-radius: 10px;
+  padding: 12px;
+  border: 1px solid #e2e8f0;
+  transition: var(--transition);
+}
+
+.form-control:focus {
+  border-color: var(--primary-purple);
+  box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.1);
+}
+
+/* --- Responsive (ለተለያዩ ስክሪኖች) --- */
+@media (max-width: 768px) {
+  .sidebar {
+    position: fixed;
+    left: -100%;
+    height: 100vh;
+  }
+
+  .sidebar.show {
+    left: 0;
+  }
+
+  .sidebar-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0,0,0,0.5);
+    z-index: 999;
+  }
+}
+
+/* --- Animations (ተንቀሳቃሽ ምስሎች) --- */
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.content-wrapper > div {
+  animation: fadeIn 0.4s ease-out forwards;
+}
